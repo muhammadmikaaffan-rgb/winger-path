@@ -131,30 +131,31 @@ function bird(mood){
 }
 const warm=["Warm up, 5 min","Jog, leg swings, lunges, side shuffles"];
 const cool=["Cool down","Walk, then stretch hips, hamstrings and calves"];
-const strength=r=>[
-["Split squats",`${r} × 8 each leg`],["Lateral lunges",`${r} × 8 each side`],
-["Plank with shoulder taps",`${r} × 10 each side`],["Short Copenhagen plank",`${r} × 10s each side, knee on a sturdy chair`],
-["Backpack suitcase hold",`${r} × 30s each side, stand tall`],["Shoulder pushes",`${r} × 5 pushes of 5s each side, partner or wall`],
-["Single-leg hop and hold",`${r} × 5 each leg, hold 3s`],["Push-ups",`${r} × 8–12`],["Backpack rows",`${r} × 10–12`]];
-const foot=[["Left-foot ball mastery, 4 min","Sole rolls, inside-outside, toe taps"],["Wall work, 6 min","50 passes, then 30 first touches into space"]];
-function plan(day,w){
- const r=w<3?2:3;
+const pushups=[["Push-ups, normal","3 × 10"],["Diamond push-ups","3 × 8"],["Wide push-ups","3 × 8"]];
+const core=[["Front plank","2 × 30–40s"],["Side plank","2 × 20–30s each side"],["Russian twists","2 × 12 each side"],["Leg raises","2 × 10"]];
+const school=[["Team training","School training"],["Easy left-foot touches","Optional, 10 min"],["Push-ups, optional","3 × 10, only if you feel fresh"]];
+function plan(day){
  return [
- {n:"Sun",t:"Rest day",m:"Rest is training too.",d:[["Full rest","No football. Eat well and sleep early."]]},
- {n:"Mon",t:"Strength, core and balance",m:"Clean form before more reps.",d:[warm,...strength(r),cool]},
- {n:"Tue",t:"Left foot and 1v1",m:"Take your defender on 5 times with a feint.",d:[warm,...foot,["Feint, go left, sprint","8 reps of 10m"],["Feint and chop back","5 reps each side, then sprint 15m"],["Left-foot finishing","15 shots, low to the far corner"],cool]},
- {n:"Wed",t:"Strength plus Nordics",m:"Lower slowly on the Nordics.",d:[warm,...strength(r),["Nordic curls","2 × 4–5 slow reps, ankles held firmly"],cool]},
- {n:"Thu",t:"Speed and left foot",m:"Use your left 10 times in pickup or training.",d:[warm,["Flat-out sprints","6 × 10m and 4 × 20m, full rest between"],...foot,["Feint and outside burst","5 reps each side, then sprint 15m"],["Left-foot finishing","15 shots"],cool]},
- {n:"Fri",t:"Light day",m:"Stay fresh for Saturday.",d:[warm,["Easy left-foot touches","10 min"],["Front plank","1 × 30s"],["Side plank","1 × 20s each side"],["Split squats","1 × 8 each leg, easy"],cool]},
+ {n:"Sun",t:"Recovery and mobility",m:"Get ready for next week.",d:[["Mobility and stretching","15 min, light and gentle"]]},
+ {n:"Mon",t:"Upper body, core and legs",m:"Clean reps, stop with 2 left in the tank.",d:[warm,...pushups,...core,["Dumbbell rows","2 × 10 each arm"],["Dumbbell curls","2 × 10"],["Hammer curls","2 × 10"],["Split squats","2 × 8 each leg"],["Lateral lunges","2 × 8 each side"],cool]},
+ {n:"Tue",t:"School training",m:"Football comes first today.",d:school},
+ {n:"Wed",t:"Speed and explosiveness",m:"Quality over tiredness. Rest fully.",d:[warm,["Flat-out sprints","6 × 10m and 4 × 20m, full rest between"],["Broad jumps","3 × 5"],["Single-leg hop and hold","2 × 5 each leg"],["Feint and chop back","5 reps each side, then sprint 15m"],["Wall work, 6 min","50 passes, then 30 first touches into space"],["Nordic curls","2 × 4 slow reps, ankles held firmly"],["Short Copenhagen plank","2 × 10s each side, knee on a sturdy chair"],cool]},
+ {n:"Thu",t:"School training",m:"Use your left foot when you can.",d:school},
+ {n:"Fri",t:"Upper body and core",m:"Keep your legs fresh for Saturday.",d:[warm,...pushups,...core,["Bench dips","2 × 8, shallow. Skip if your shoulder hurts"],cool]},
  {n:"Sat",t:"Training day",m:"Get your body in first when someone presses you.",d:[["Eat and pack water","Before you leave"],["Team training","Give your mission a go"],["Write one win and one fix","Just a line in your notes"]]}
  ][day];
 }
-
 /* ---------- drill films ---------- */
 const P=(h,s,f1,f2,a1,a2,say,x)=>({h,s,f1,f2,a1,a2,say,...x});
 const T=(p,b,d,say)=>({p,b,d,say});
 const hands=h=>[h[0]+7,h[1]-3];
 const FILM={
+ twist:{t:.8,k:[P([108,132],[92,100],[150,132],[150,132],[118,108],[118,108],"Lean back, chest up"),P([108,132],[92,100],[150,132],[150,132],[96,128],[96,128],"Turn to one side"),P([108,132],[92,100],[150,132],[150,132],[118,108],[118,108],"Back through the middle"),P([108,132],[92,100],[150,132],[150,132],[124,128],[124,128],"Turn to the other side")]},
+ raise:{t:1.3,k:[P([100,134],[64,134],[156,132],[156,132],[100,137],[100,137],"Lie flat, back pressed down"),P([100,134],[64,134],[140,96],[140,96],[100,137],[100,137],"Lift your legs together"),P([100,134],[64,134],[102,78],[102,78],[100,137],[100,137],"Legs up"),P([100,134],[64,134],[140,96],[140,96],[100,137],[100,137],"Lower slowly")]},
+ curl:{t:1,bell:1,k:[P([110,83],[110,47],[104,138],[116,138],[114,84],[114,84],"Arms long, elbows by your sides"),P([110,83],[110,47],[104,138],[116,138],[126,52],[126,52],"Curl up without swinging"),P([110,83],[110,47],[104,138],[116,138],[126,52],[126,52],"Squeeze, then lower slowly")]},
+ hammer:{t:1,bell:2,k:[P([110,83],[110,47],[104,138],[116,138],[114,84],[114,84],"Palms facing in"),P([110,83],[110,47],[104,138],[116,138],[126,52],[126,52],"Curl with thumbs on top"),P([110,83],[110,47],[104,138],[116,138],[126,52],[126,52],"Lower slowly")]},
+ dip:{t:1.1,bench:1,k:[P([104,110],[98,76],[153,138],[153,138],[94,112],[94,112],"Hands on the bench, chest up"),P([104,122],[98,89],[154,138],[154,138],[94,112],[94,112],"Bend your elbows a little way"),P([104,122],[98,89],[154,138],[154,138],[94,112],[94,112],"Press back up"),P([104,110],[98,76],[153,138],[153,138],[94,112],[94,112],"Hands on the bench, chest up")]},
+ broad:{t:.55,k:[P([66,100],[82,68],[66,138],[76,138],[50,80],[52,80],"Sit back, arms behind"),P([108,76],[120,42],[86,118],[92,122],[140,22],[144,24],"Jump forward"),P([142,102],[158,70],[148,138],[158,138],[186,80],[188,80],"Land softly on both feet"),P([142,102],[158,70],[148,138],[158,138],[186,80],[188,80],"Hold, then reset")]},
  jog:{t:.28,k:[P([105,81],[111,46],[80,120],[128,137],[132,62],[96,70],"Light, springy steps"),P([105,79],[111,44],[108,112],[104,138],[120,72],[108,74],"Light, springy steps"),P([105,81],[111,46],[128,137],[80,120],[96,70],[132,62],"Arms swing opposite legs"),P([105,79],[111,44],[104,138],[108,112],[108,74],[120,72],"Arms swing opposite legs")]},
  sprint:{t:.14,k:[P([100,82],[118,51],[62,108],[128,136],[142,46],[90,70],"Drive your knees"),P([100,78],[118,47],[116,104],[94,136],[128,66],[110,74],"Drive your knees"),P([100,82],[118,51],[128,136],[62,108],[90,70],[142,46],"Pump your arms"),P([100,78],[118,47],[94,136],[116,104],[110,74],[128,66],"Pump your arms")]},
  split:{t:1.3,k:[P([108,94],[110,58],[78,134],[138,138],[115,91],[115,91],"Stand tall, feet split"),P([108,111],[110,75],[78,134],[138,138],[115,108],[115,108],"Lower until the back knee nearly touches"),P([108,111],[110,75],[78,134],[138,138],[115,108],[115,108],"Push through the front foot"),P([108,94],[110,58],[78,134],[138,138],[115,91],[115,91],"Stand tall, feet split")]},
@@ -209,6 +210,8 @@ function frame(name,i,t){
  if(F.mate){const push=q.s[0]<102.5;back+=body({h:[164,92],s:[149,59],f1:[160,138],f2:[188,138],a1:[q.s[0]+(push?12:22),q.s[1]+8],a2:[q.s[0]+(push?12:22),q.s[1]+14]},false).replace(/#d62f45|#c0243a/g,"#e8eef5").replace(/#8f1f30/g,"#aab3bf")}
  if(F.bag){const a=q[F.bag];front+=`<rect x="${a[0]-8}" y="${a[1]}" width="17" height="21" rx="5" fill="#3f6fb0" stroke="#0a1022" stroke-width="1.5"/><path d="M${a[0]-4} ${a[1]+9}h9" stroke="#f4b93a" stroke-width="2"/>`}
  if(F.ball)front+=ball(q.b[0],q.b[1],8);
+ if(F.bell){const [x,y]=q.a2,v=F.bell===2;front+=`<g transform="translate(${x} ${y}) rotate(${v?90:0})"><path d="M-8 0h16" stroke="#cbd5e1" stroke-width="3"/><rect x="-12" y="-7" width="5" height="14" rx="1.5" fill="#8b99ab"/><rect x="7" y="-7" width="5" height="14" rx="1.5" fill="#8b99ab"/></g>`}
+ if(F.bench)back+='<path d="M64 114h34v6H64zM68 120v21M94 120v21" stroke="#b98a52" stroke-width="4" fill="#b98a52"/>';
  const all=back+body(q,F.front)+front;return F.left?`<g transform="translate(220 0) scale(-1 1)">${all}</g>`:all;
 }
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -241,11 +244,20 @@ const DRILL=[
  [/suitcase/,{a:"suitcase",c:["Shoulders level","Stomach tight, breathe normally","Swap hands each side"],hold:30,rest:20}],
  [/Shoulder pushes/,{a:"shove",c:["Stay low and wide","Partner pushes gently and builds up","Swap sides"],hold:5,rest:15}],
  [/hop/,{a:"hop",c:["Knee stays in line with your toes","Land quietly","Hold still before the next one"],rest:30}],
+ [/^Diamond/,{a:"pushup",c:["Hands close together under your chest","Elbows stay near your ribs","Stop when your form breaks"],rest:60}],
+ [/^Wide/,{a:"pushup",c:["Hands wider than your shoulders","Body stays in one line","Go only as low as feels comfortable"],rest:60}],
+ [/^Russian/,{a:"twist",c:["Lean back with a straight back","Turn your shoulders, not only your hands","Heels stay down until it feels easy"],rest:45}],
+ [/^Leg raises/,{a:"raise",c:["Lower back stays pressed to the floor","Lower your legs slowly","Bend your knees if your back lifts"],rest:45}],
+ [/^Dumbbell curls/,{a:"curl",c:["Start light, 2.5 to 5 kg","Elbows stay by your sides","No swinging"],rest:60}],
+ [/^Hammer/,{a:"hammer",c:["Palms face each other","Elbows stay by your sides","Lower slowly"],rest:60}],
+ [/^Bench dips/,{a:"dip",c:["Use a bench that cannot move","Go only a little way down","Stop at once if your shoulder hurts"],rest:60}],
+ [/^Broad/,{a:"broad",c:["Swing your arms","Land softly on both feet","Reset before each jump"],rest:60}],
+ [/^Mobility/,{a:"stretch",c:["Move slowly through hips, ankles and back","Hold each stretch 20 to 30 seconds","Gentle pull only, never pain"],s:900}],
  [/^Push-ups/,{a:"pushup",c:["Hands just wider than shoulders","Body stays in one line","Stop when your form breaks"],rest:45}],
  [/rows/,{a:"row",c:["Back flat, knees soft","Elbow travels past your ribs","Do one arm, then the other"],rest:30}],
  [/^Nordic/,{a:"nordic",c:["A partner or something immovable holds your ankles","Cushion under your knees","Lower as slowly as you can control"],rest:60}],
  [/^Front plank/,{a:"plank",c:["Forearms on the floor","Do not let your hips sag","Breathe"],s:30}],
- [/^Side plank/,{a:"sideplank",c:["Stack your feet","Push the floor away","One hold on each side"],hold:20,sets:2,rest:15}],
+ [/^Side plank/,{a:"sideplank",c:["Stack your feet","Push the floor away","Hold each side once per set"],hold:20,rest:15}],
  [/^Full rest/,{c:["No football today","Eat well","Sleep 8 to 10 hours"]}],
  [/^Eat/,{c:["Eat before you leave","Add protein if you can manage it","Fill your water bottle"]}],
  [/^Team/,{a:"jog",c:["Get your body in first","Scan before the ball arrives","Win it back if you lose it"]}],
@@ -333,14 +345,14 @@ function finish(k,note){
  if(first&&p.n!=="Sun")confetti();
 }
 /* ---------- screens ---------- */
-const DRILLS=[["Split squats","split"],["Lateral lunges","lateral"],["Push-ups","pushup"],["Backpack rows","row"],["Plank with shoulder taps","tap"],["Front plank","plank"],["Side plank","sideplank"],["Short Copenhagen plank","copen"],["Backpack suitcase hold","suitcase"],["Shoulder pushes","shove"],["Single-leg hop and hold","hop"],["Nordic curls","nordic"],["Flat-out sprints","sprint"],["Left-foot ball mastery","touch"],["Wall work","wall"],["Feint and outside burst","feint"],["Feint and chop back","chop"],["Left-foot finishing","finish"],["Warm up","jog"],["Cool down","stretch"]];
+const DRILLS=[["Diamond push-ups","pushup"],["Wide push-ups","pushup"],["Russian twists","twist"],["Leg raises","raise"],["Dumbbell curls","curl"],["Hammer curls","hammer"],["Bench dips","dip"],["Broad jumps","broad"],["Split squats","split"],["Lateral lunges","lateral"],["Push-ups","pushup"],["Backpack rows","row"],["Plank with shoulder taps","tap"],["Front plank","plank"],["Side plank","sideplank"],["Short Copenhagen plank","copen"],["Backpack suitcase hold","suitcase"],["Shoulder pushes","shove"],["Single-leg hop and hold","hop"],["Nordic curls","nordic"],["Flat-out sprints","sprint"],["Left-foot ball mastery","touch"],["Wall work","wall"],["Feint and outside burst","feint"],["Feint and chop back","chop"],["Left-foot finishing","finish"],["Warm up","jog"],["Cool down","stretch"]];
 let open=null;
 const views={
  Today(){
   const k=sel,p=planFor(k),today=key(now()),L=level(),next=LV[L+1],done=S.done[k],ticks=S.ticks[k]||[];
   return `<b>${LV[L][1]}</b> <span class="dim">${next?`${next[0]-xp()} XP to ${next[1]}`:"Top level"}</span><div class="meter"><i style="width:${next?(xp()-LV[L][0])/(next[0]-LV[L][0])*100:100}%"></i></div>
   <div class="dim">${k===today?"Today":p.n} · week ${week()}</div><h2>${p.t}</h2><p>Mission: ${p.m}</p>
-  <button class="go" id="start" ${done||k>today?"disabled":""}>${done?"Completed":k>today?"Opens on the day":p.n==="Sun"?"Log my rest":ticks.length?"Resume session":"Start session"}</button><p></p>
+  <button class="go" id="start" ${done||k>today?"disabled":""}>${done?"Completed":k>today?"Opens on the day":p.n==="Sun"?"Start recovery":ticks.length?"Resume session":"Start session"}</button><p></p>
   ${p.d.map((x,i)=>{const d=info(...x),ok=done||ticks.includes(i);return `<button class="row ${ok?"done":""}" data-row="${i}"><span class="thumb">${d.a?still(d.a):'<svg viewBox="0 0 220 160"><rect width="220" height="160" fill="#1b3352"/>'+ball(110,80,34)+"</svg>"}</span><span style="flex:1"><b>${x[0]}</b><span>${x[1]}</span>${badge(x[0],x[1])}</span>${ok?icon("tick"):""}</button>`}).join("")}`},
  Week(){
   const t=now(),m=monday(t);
@@ -385,7 +397,7 @@ function render(){
  $("nav").innerHTML=Object.keys(views).map(n=>`<button data-t="${n}" ${n===tab?'aria-current="page"':""}>${icon(n)}${n}</button>`).join("");
  $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;open=null;if(tab==="Today")sel=key(now());render();scrollTo(0,0)});
  const V=$("view");V.innerHTML=views[tab]();
- if(tab==="Today"){$("start").onclick=()=>planFor(sel).n==="Sun"?finish(sel):session(sel);
+ if(tab==="Today"){$("start").onclick=()=>session(sel);
   V.querySelectorAll("[data-row]").forEach(b=>b.onclick=()=>session(sel,+b.dataset.row));
   if(sel>key(now())||S.done[sel])V.querySelectorAll("[data-row]").forEach(b=>b.onclick=()=>{const d=info(...planFor(sel).d[+b.dataset.row]),i=DRILLS.findIndex(x=>x[1]===d.a);if(i>=0){tab="Drills";open=i;render();scrollTo(0,0)}})}
  if(tab==="Week")V.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{sel=b.dataset.k;tab="Today";render();flick(`${planFor(sel).t}. Mission: ${planFor(sel).m}`);scrollTo(0,0)});
