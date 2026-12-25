@@ -37,7 +37,8 @@ button{font:700 16px var(--b);color:var(--text);cursor:pointer;touch-action:mani
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}
 .meter{height:10px;background:var(--panel2);border-radius:9px;overflow:hidden;margin:6px 0 18px}.meter i{display:block;height:100%;background:var(--gold);transition:width .6s}
 .row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:8px}
-.row .thumb{width:88px;flex:none;border-radius:8px;overflow:hidden}.row .thumb svg{display:block;width:100%}.row.done{border-color:var(--gold)}.row span span{display:block;font-weight:500;color:var(--dim);font-size:14px}
+.row .thumb{width:88px;flex:none;border-radius:8px;overflow:hidden}.row .thumb svg{display:block;width:100%}.row.done{border-color:var(--gold)}.sets-tag{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:99px;background:var(--gold);color:var(--night);font:700 13px var(--b);font-style:normal}
+.row span span{display:block;font-weight:500;color:var(--dim);font-size:14px}
 .film{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}.film svg{display:block;width:100%}
 .phase{background:var(--gold);color:var(--night);font:900 21px var(--d);padding:6px 10px;text-align:center;min-height:38px}
 .controls{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
@@ -251,6 +252,12 @@ const DRILL=[
  [/^Write/,{c:["One thing that worked","One thing to fix","Short and honest is enough"]}]
 ];
 function info(name,text){const d={...DRILL.find(x=>x[0].test(name))[1]},m=text.match(/^(\d) ×/);if(m&&!d.sets)d.sets=+m[1];if(d.reps===null)d.reps=/^8 reps/.test(text)?8:10;return d}
+function setLabel(name,text){
+ if(/^(Full rest|Eat|Team|Write)/.test(name))return "";
+ const m=text.match(/^(\d) ×/),n=/sprints/i.test(name)?2:m?+m[1]:1;
+ return `${n} ${n>1?"sets":"set"}${/each/.test(text)?" each side":""}`;
+}
+const badge=(n,t)=>{const l=setLabel(n,t);return l?`<em class="sets-tag">${l}</em>`:""};
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const now=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
@@ -297,7 +304,7 @@ function session(k,i,note){
  const [name,text]=p.d[i],d=info(name,text),P=$("player");
  P.style.display="block";P.scrollTop=0;
  P.innerHTML=`<div><div class="steps">${p.d.map((_,j)=>`<i class="${j===i?"now":done.has(j)?"on":""}"></i>`).join("")}</div>
- ${note?`<p role="alert" class="card">${note}</p>`:""}<h2>${name}</h2><p class="dim">${text}</p><div id="film"></div>
+ ${note?`<p role="alert" class="card">${note}</p>`:""}<h2>${name}</h2><p class="dim">${text}</p><p>${badge(name,text)}</p><div id="film"></div>
  <ul class="cues">${d.c.map(c=>`<li>${c}</li>`).join("")}</ul>
  ${d.s?`<div id="ring">${ring(clock(d.s),1)}</div><button class="alt" id="run">Start timer</button>`:""}
  ${d.hold?`<div id="ring">${ring(clock(d.hold),1)}</div><button class="alt" id="hold">Start ${d.hold}s hold</button>`:""}
@@ -334,7 +341,7 @@ const views={
   return `<b>${LV[L][1]}</b> <span class="dim">${next?`${next[0]-xp()} XP to ${next[1]}`:"Top level"}</span><div class="meter"><i style="width:${next?(xp()-LV[L][0])/(next[0]-LV[L][0])*100:100}%"></i></div>
   <div class="dim">${k===today?"Today":p.n} · week ${week()}</div><h2>${p.t}</h2><p>Mission: ${p.m}</p>
   <button class="go" id="start" ${done||k>today?"disabled":""}>${done?"Completed":k>today?"Opens on the day":p.n==="Sun"?"Log my rest":ticks.length?"Resume session":"Start session"}</button><p></p>
-  ${p.d.map((x,i)=>{const d=info(...x),ok=done||ticks.includes(i);return `<button class="row ${ok?"done":""}" data-row="${i}"><span class="thumb">${d.a?still(d.a):'<svg viewBox="0 0 220 160"><rect width="220" height="160" fill="#1b3352"/>'+ball(110,80,34)+"</svg>"}</span><span style="flex:1"><b>${x[0]}</b><span>${x[1]}</span></span>${ok?icon("tick"):""}</button>`}).join("")}`},
+  ${p.d.map((x,i)=>{const d=info(...x),ok=done||ticks.includes(i);return `<button class="row ${ok?"done":""}" data-row="${i}"><span class="thumb">${d.a?still(d.a):'<svg viewBox="0 0 220 160"><rect width="220" height="160" fill="#1b3352"/>'+ball(110,80,34)+"</svg>"}</span><span style="flex:1"><b>${x[0]}</b><span>${x[1]}</span>${badge(x[0],x[1])}</span>${ok?icon("tick"):""}</button>`}).join("")}`},
  Week(){
   const t=now(),m=monday(t);
   return `<h2>Week ${week()}</h2><p class="dim">Tap a day to see its session.</p><div class="days">${Array.from({length:7},(_,i)=>{const k=key(add(m,i)),p=planFor(k);return `<button class="day ${S.done[k]?"done":""} ${k===key(t)?"today":""}" data-k="${k}"><b class="n">${p.n}</b><span><b>${p.t}</b><br><span class="dim">${p.d.length} ${p.d.length>1?"drills":"item"}</span></span>${S.done[k]?icon("tick"):""}</button>`}).join("")}</div>`},
@@ -387,6 +394,16 @@ function render(){
  if(tab==="Arena")arena();
  if(tab==="Progress")$("saveTest").onclick=()=>{const v=[0,1,2,3].map(i=>$("t"+i).value===""?null:Math.max(0,+$("t"+i).value));if(v.every(x=>x===null))return;v.forEach((x,i)=>x!==null&&record(i,x));render();flick("Logged. Beat it in 6 weeks.","cheer")};
 }
+/* jelly: every button wobbles; buttons that change the screen wait a moment so you can see it */
+let waiting=false;
+const wobble=b=>b.animate([[1,1],[1.14,.82],[.88,1.1],[1.07,.94],[.97,1.03],[1,1]].map(([x,y])=>({transform:`scale(${x},${y})`})),{duration:480,easing:"ease-out"});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b||b.id==="flick"||reduce)return;
+ if(b.dataset.go){delete b.dataset.go;return}
+ if(!b.matches("nav button,#start,.row,.day,#next,#hurt,#quit,#home,.tiles button,#back")){wobble(b);return}
+ e.stopPropagation();e.preventDefault();if(waiting)return;waiting=true;wobble(b);
+ setTimeout(()=>{waiting=false;if(b.isConnected){b.dataset.go=1;b.click()}},260);
+},true);
 greet();render();
 (async()=>{
  try{
