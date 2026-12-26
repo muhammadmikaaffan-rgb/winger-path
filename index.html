@@ -60,6 +60,9 @@ nav button{flex:1;max-width:96px;background:none;border:0;color:var(--dim);font:
 .sets{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}.sets button{width:58px;height:58px;border-radius:50%;border:3px solid var(--gold);background:none;font:900 24px var(--d)}.sets button[aria-pressed=true]{background:var(--gold);color:var(--night)}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bubble{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 14px 3px;padding:10px 12px;margin:8px 40px 8px 0}.bubble.me{background:var(--red2);border-radius:14px 14px 3px 14px;margin:8px 0 8px 70px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.verdict{border-width:3px}.v0{border-color:#3fbf7f}.v1{border-color:var(--gold)}.v2{border-color:var(--red)}.verdict a{color:var(--gold)}textarea{width:100%;min-height:70px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--night);color:var(--text);font:inherit}
+nav button{font-size:12px}
 </style>
 </head>
 <body>
@@ -90,6 +93,7 @@ const ICON={
  Week:'<path d="M5 3h14v18H5zM5 12h14M9 3v4h6V3M9 21v-4h6v4" fill="none" stroke="currentColor" stroke-width="2"/>',
  Drills:'<path d="M10 4h4l5 14H5zM3 21h18M8.5 12h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
  Arena:'<path d="M3 19V6h18v13M7 6v13M12 6v13M17 6v13M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+ Coach:'<path d="M4 4h16v12H10l-5 4v-4H4zM8 9h8M8 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
  Progress:'<path d="M4 20V13h4v7zM10 20V8h4v12zM16 20V4h4v16z" fill="currentColor"/>',
  tick:'<path d="M4 13l5 5L20 6" stroke="#f4b93a" stroke-width="3.5" fill="none"/>'
 };
@@ -274,8 +278,8 @@ const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${Str
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const now=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
 const dt=k=>new Date(k+"T12:00:00");
-let S={start:key(now()),done:{},ticks:{},tests:{},feel:{},best:0},sel=key(now()),tab="Today",ref=null,sync="Progress is saved on this device.",queue=Promise.resolve();
-function merge(o){if(!o)return;S={start:o.start&&o.start<S.start?o.start:S.start,done:{...o.done,...S.done},ticks:{...o.ticks,...S.ticks},tests:{...o.tests,...S.tests},feel:{...o.feel,...S.feel},best:Math.max(o.best||0,S.best||0)}}
+let S={start:key(now()),done:{},ticks:{},tests:{},feel:{},best:0,log:{}},sel=key(now()),tab="Today",ref=null,sync="Progress is saved on this device.",queue=Promise.resolve();
+function merge(o){if(!o)return;S={start:o.start&&o.start<S.start?o.start:S.start,done:{...o.done,...S.done},ticks:{...o.ticks,...S.ticks},tests:{...o.tests,...S.tests},feel:{...o.feel,...S.feel},best:Math.max(o.best||0,S.best||0),log:{...o.log,...S.log}}}
 try{merge(JSON.parse(localStorage.getItem("wingerpath")))}catch(e){}
 function save(){
  try{localStorage.setItem("wingerpath",JSON.stringify(S))}catch(e){}
@@ -366,6 +370,7 @@ const views={
   <p id="cue" aria-live="polite"><b>You are in red, attacking to the right. Outside is the top line.</b></p>
   <div class="three"><button data-m="0" disabled>Go outside</button><button data-m="1" disabled>Chop inside</button><button data-m="2" disabled>Stop, then go</button></div><p></p><button class="go" id="play">Play 10 rounds</button></div>
   <h2>60 second wall</h2><div class="card" style="text-align:center"><p>Tap once for every clean left-foot wall pass. A friend can tap for you.</p><button class="tap" id="tapper" aria-label="Count a pass">0</button><div class="big" id="wclock">1:00</div><button class="go" id="wstart">Start the minute</button></div>`},
+ Coach(){return coachView()},
  Progress(){
   const rows=Object.entries(S.tests).sort().slice(-6),names=["Left wall passes in 60s","Left juggling record","Left shots on target /10","Plank seconds"],t=now(),first=add(monday(t),-21);
   return `<h2>Last 4 weeks</h2><div class="card"><div class="heat">${["M","T","W","T","F","S","S"].map(x=>`<span>${x}</span>`).join("")}${Array.from({length:28},(_,i)=>{const k=key(add(first,i));return `<i class="${S.done[k]?"on":""}" title="${k}"></i>`}).join("")}</div><p class="dim">${Object.keys(S.done).length} sessions completed in total.</p></div>
@@ -373,6 +378,93 @@ const views={
   ${names.map((n,i)=>{const r=rows.filter(x=>x[1][i]!=null),max=Math.max(1,...r.map(x=>x[1][i]));return r.length?`<div class="card"><b>${n}</b><div class="chart">${r.map(x=>`<div style="height:${x[1][i]/max*100}%" title="${x[0].replace(/[<>&"]/g,"")}"><span>${+x[1][i]}</span></div>`).join("")}</div></div>`:""}).join("")}
   <p class="dim">${sync}</p><p class="dim">Sharp or lasting pain means stop. Eat before and after, drink water and sleep 8 to 10 hours.</p>`}
 };
+/* ---------- Flick's check-in: fixed rules, no AI, nothing leaves the phone ---------- */
+const SRC={aap:["American Academy of Pediatrics on youth strength training","https://www.healthychildren.org/English/news/Pages/Guidance-on-Resistance-Training-for-Children.aspx"],
+ sleep:["Study on sleep and injuries in teenage athletes","https://pubmed.ncbi.nlm.nih.gov/25028798/"],
+ load:["Emory sports medicine advice on weekly training hours","https://news.emory.edu/stories/2017/07/young-athletes-too-much-too-soon"],
+ fifa:["Review of the FIFA 11+ injury prevention programme","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12077248/"]};
+const STEPS=[
+ ["what","What did you do instead, or on top of the plan?",["Match or pickup","Team training","Ball skills","Sprints or running","Bodyweight strength","Dumbbells","Something else","Skipped and rested"]],
+ ["mins","How long was it?",["15 min","30 min","60 min","90 min","2 hours","3 hours"]],
+ ["effort","How hard did it feel?",["Easy","Medium","Very hard"]],
+ ["pain","Any pain or warning signs?",["None","Normal muscle soreness","Joint, bone or sharp pain","Dizzy or faint"]]];
+let chat={a:{},note:null};
+const MINS={"15 min":15,"30 min":30,"60 min":60,"90 min":90,"2 hours":120,"3 hours":180};
+const noNeg=t=>t.toLowerCase().replace(/[’]/g,"'").replace(/\b(nothing|nowhere)\s+(hurts?|is\s+(hurting|sore|painful))\b|\b(no|not|without|didn't|did not|doesn't|does not|don't)\s+(feel\s+)?(any\s+)?(pain|sore|hurt|dizzy)\w*/g," none-reported ");
+/* pull the answers out of one spoken sentence; anything unclear is still asked */
+function hear(said){
+ const t=said.toLowerCase().replace(/[’]/g,"'"),c=noNeg(said),a={};
+ const what=[[/\brest(ed)?\b.*\b(instead|today)\b|\bskipped\b|\bdid nothing\b/,"Skipped and rested"],[/dumbbell|curl|weights/,"Dumbbells"],[/push.?ups?|plank|squats?|dips|sit.?ups?|core/,"Bodyweight strength"],[/match|pick.?up|game|1 ?v ?1|one v one|played/,"Match or pickup"],[/team training|school training|academy/,"Team training"],[/sprint|running|\bran\b|jog/,"Sprints or running"],[/juggl|dribbl|shooting|finishing|passing|ball/,"Ball skills"]].find(x=>x[0].test(t));
+ if(what)a.what=what[1];
+ const n=t.replace(/half an hour/g,"30 minutes").replace(/(an|one) hour and a half/g,"90 minutes").replace(/\b(an|one) hour\b/g,"1 hour").replace(/\btwo hours\b/g,"2 hours").replace(/\bthree hours\b/g,"3 hours"),m=n.match(/(\d+(\.\d+)?)\s*(hours?|hrs?|minutes?|mins?)\b/);
+ if(m){const v=+m[1]*(m[3][0]==="h"?60:1),near=Object.keys(MINS).reduce((x,y)=>Math.abs(MINS[y]-v)<Math.abs(MINS[x]-v)?y:x);a.mins=near}
+ if(/very hard|really hard|exhausting|tough|intense/.test(t))a.effort="Very hard";else if(/\beasy\b|\blight\b|chill/.test(t))a.effort="Easy";else if(/medium|okay|moderate|not (too|that) (hard|bad)/.test(t))a.effort="Medium";
+ if(/dizz|faint|black(ed)? out|chest pain/.test(c))a.pain="Dizzy or faint";else if(/hurt|sharp|pain|injur|swollen/.test(c))a.pain="Joint, bone or sharp pain";else if(/\bsore\b|\bache/.test(c))a.pain="Normal muscle soreness";else if(/none-reported|feel(ing)? fine/.test(c))a.pain="None";
+ if(a.what==="Skipped and rested"){a.mins="0 min";a.effort="Easy"}
+ return a;
+}
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+let mic=null;
+const micHelp="Voice did not start here. Tap the text box, then tap the microphone on your iPhone keyboard.";
+function stopMic(){if(mic){mic.onresult=mic.onend=mic.onerror=null;try{mic.abort()}catch(e){}mic=null}}
+function listen(btn,onText){
+ if(mic){mic.stop();return}
+ const fail=()=>{stopMic();btn.textContent="Speak to Flick";$("heard").textContent=micHelp;const n=$("note");n&&n.focus()};
+ if(!Speech)return fail();
+ let text="";
+ try{mic=new Speech();mic.lang="en-SG";mic.interimResults=true;
+  mic.onresult=e=>{text=[...e.results].map(r=>r[0].transcript).join(" ");$("heard").textContent=text};
+  mic.onerror=fail;
+  mic.onend=()=>{mic=null;if(text.trim())onText(text.trim().slice(0,300));else fail()};
+  mic.start();btn.textContent="Stop listening";$("heard").textContent="Listening...";
+ }catch(e){fail()}
+}
+function judge(a,note){
+ const day=dt(key(now())).getDay(),text=noNeg(note);
+ const rested=a.what==="Skipped and rested",mins=rested?0:MINS[a.mins],hard=a.effort==="Very hard";
+ const week=Array.from({length:7},(_,i)=>(S.log[key(add(now(),-i))]||{}));
+ const total=mins+week.slice(1).reduce((n,x)=>n+(x.mins||0),0);
+ const out=(v,why,next,src)=>({v,why,next,src,mins,hard});
+ if(a.pain==="Dizzy or faint"||/dizz|faint|black(ed)? out|chest pain/.test(text))return out(2,"Dizziness, fainting or chest pain is a stop sign, whatever the drill.","Stop training and tell your mum or a coach now. See a doctor before training again.");
+ if(a.pain==="Joint, bone or sharp pain"||/sharp|hurt|injur|swollen|pain/.test(text))return out(2,"Pain in a joint or bone, or sharp pain, is not something to train through.","Stop that exercise, tell your mum or coach, and get it checked if it lasts.");
+ if(rested)return out(0,"Choosing rest when your body needs it is good training.","Get 8 to 10 hours of sleep and pick up the plan tomorrow.",SRC.sleep);
+ if(/max|1 ?rm|to failure|heaviest|shoulder press|overhead press/.test(text))return out(2,"Maximal lifting, training to failure and shoulder presses are outside your plan.","Use a weight you can control with 2 reps to spare, and skip presses.",SRC.aap);
+ if(total>14*60)return out(2,`That takes you to about ${Math.round(total/60)} hours logged in 7 days. A common guide is to stay under your age in hours, so 14.`,"Make tomorrow a rest day and tell your coach your weekly load.",SRC.load);
+ if(day===0&&(hard||mins>60))return out(2,"Sunday is your recovery day, and this was a demanding session.","Do only gentle mobility now, and keep Monday's reps easy if you feel heavy.",SRC.load);
+ if(hard&&week[1].hard)return out(1,"Two very hard days in a row leaves little time to recover.","Make tomorrow light: no sprints or heavy leg work.",SRC.load);
+ if(day===5&&(hard||mins>60))return out(1,"You have school training tomorrow, so Friday should stay fresh.","Eat well, sleep early and tell your coach if your legs feel heavy.",SRC.sleep);
+ if(mins>=120)return out(1,"That is a long session, and tired reps are usually poor reps.","Drink, eat, and shorten tomorrow's session.",SRC.load);
+ if(a.pain==="Normal muscle soreness"&&hard)return out(1,"Soreness plus a very hard session means you need recovery.","Train other muscles or go easy tomorrow.",SRC.aap);
+ if(a.what==="Dumbbells"||a.what==="Bodyweight strength")return out(0,"Controlled strength work suits young athletes when technique is good.","Have an adult or coach check your form, and leave a day before working those muscles hard again.",SRC.aap);
+ if(a.what==="Something else")return out(1,"I can't judge an activity I don't know.","Describe it to your coach. It looks fine on time and pain, but they should check the drill itself.");
+ return out(0,a.what==="Sprints or running"?"Speed and running help a winger. It works best after a proper warm-up.":"Football and ball work are exactly what a winger needs.","Note one thing that worked and one to fix.",SRC.fifa);
+}
+const HEAD=["Approved","Approved, with care","Not approved"];
+function coachView(){
+ const i=STEPS.findIndex(x=>!(x[0] in chat.a)),rest=chat.a.what==="Skipped and rested";
+ let h=`<h2>Coach Flick</h2><p class="dim">Tell me what you did. I check it against set safety rules. I am not a live AI, so your school coach has the final say.</p>`;
+ if(!chat.r)h+=`<button class="go" id="mic">Speak to Flick</button><p class="dim" id="heard" aria-live="polite">Try: "I played a match for one hour, very hard, no pain." iPhone may send your voice to Apple to turn it into text.</p>`;
+ STEPS.forEach(([id,q,opts],n)=>{if(rest&&(id==="mins"||id==="effort"))return;if(i!==-1&&n>i)return;h+=`<div class="bubble">${q}</div>`;
+  h+=id in chat.a?`<div class="bubble me">${chat.a[id]}</div>`:`<div class="chips">${opts.map(o=>`<button class="alt" data-a="${id}" data-v="${o}">${o}</button>`).join("")}</div>`});
+ if(i===-1){
+  if(chat.note===null)h+=`<div class="bubble">Anything else? Say what you did, or leave it empty.</div><textarea id="note" maxlength="300" aria-label="What you did" placeholder="Example: 1v1s with older players">${esc(chat.said||"")}</textarea><p class="dim">You can also use the microphone on your keyboard.</p><p></p><button class="go" id="send">Ask Flick</button>`;
+  else{const r=chat.r;h+=`${chat.note?`<div class="bubble me">${esc(chat.note)}</div>`:""}<div class="bubble verdict v${r.v}"><h3>${HEAD[r.v]}</h3><p>${r.why}</p><p><b>Next:</b> ${r.next}</p>${r.src?`<a href="${r.src[1]}" target="_blank" rel="noopener">Read: ${r.src[0]}</a>`:""}</div><button class="alt" id="again">Check something else</button>`}}
+ const past=Object.entries(S.log).sort().reverse().slice(0,5);
+ if(past.length)h+=`<p></p><h3>Recent check-ins</h3>${past.map(([k,x])=>`<div class="card"><b>${esc(k)}</b> · ${esc(x.what)}, ${+x.mins} min<br><span class="dim">${HEAD[x.v]||""}</span></div>`).join("")}`;
+ return h;
+}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+function coach(){
+ const done=()=>{render();const last=[...$("view").querySelectorAll(".bubble")].pop();last&&last.scrollIntoView({block:"center"})};
+ $("view").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{chat.a[b.dataset.a]=b.dataset.v;if(chat.a.what==="Skipped and rested"){chat.a.mins="0 min";chat.a.effort="Easy"}done()});
+ if($("mic"))$("mic").onclick=()=>listen($("mic"),said=>{const got=hear(said);chat.a={...chat.a,...got};chat.said=said;chat.r=null;chat.note=null;done()});
+ if($("note"))$("note").oninput=()=>{chat.said=$("note").value};
+ if($("send"))$("send").onclick=()=>{stopMic();chat.note=$("note").value.trim();chat.r=judge(chat.a,chat.note);
+  const k=key(now()),old=S.log[k]||{};
+  S.log[k]={what:old.what&&old.what!==chat.a.what?`${old.what} + ${chat.a.what}`:chat.a.what,mins:(old.mins||0)+chat.r.mins,hard:old.hard||chat.r.hard,v:Math.max(old.v||0,chat.r.v)};save();
+  flick(["Nice work. Approved.","Fine, but look after your recovery.","Hold up. Read this one carefully."][chat.r.v],chat.r.v?"":"cheer");done()};
+ if($("again"))$("again").onclick=()=>{chat={a:{},note:null};done()};
+}
 function record(i,v){const k=key(now()),r=[...(S.tests[k]||[null,null,null,null])];r[i]=v;S.tests[k]=r;save()}
 function arena(){
  const cues=[["They lean inside",0,[185,100]],["They chase you outside",1,[185,45]],["They sprint hard beside you",2,[92,42]]],win=[[230,32],[230,112],[130,92]];
@@ -393,7 +485,7 @@ function arena(){
   countdown(60,l=>{if(!$("wclock"))return stopTimer();$("wclock").textContent=clock(l)},()=>{on=false;record(0,count);$("wstart").disabled=false;$("wstart").textContent="Go again";flick(`${count} passes, saved to today's test.`,"cheer")})};
 }
 function render(){
- stopTimer();$("streak").innerHTML=icon("bolt")+streak()+'<span class="dim">day</span>';$("xp").innerHTML=icon("xp")+xp();
+ stopTimer();stopMic();$("streak").innerHTML=icon("bolt")+streak()+'<span class="dim">day</span>';$("xp").innerHTML=icon("xp")+xp();
  $("nav").innerHTML=Object.keys(views).map(n=>`<button data-t="${n}" ${n===tab?'aria-current="page"':""}>${icon(n)}${n}</button>`).join("");
  $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;open=null;if(tab==="Today")sel=key(now());render();scrollTo(0,0)});
  const V=$("view");V.innerHTML=views[tab]();
@@ -404,6 +496,7 @@ function render(){
  if(tab==="Drills"){V.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{open=+b.dataset.o;render();scrollTo(0,0)});
   if(open!==null){play($("film"),DRILLS[open][1]);$("back").onclick=()=>{open=null;render()}}}
  if(tab==="Arena")arena();
+ if(tab==="Coach")coach();
  if(tab==="Progress")$("saveTest").onclick=()=>{const v=[0,1,2,3].map(i=>$("t"+i).value===""?null:Math.max(0,+$("t"+i).value));if(v.every(x=>x===null))return;v.forEach((x,i)=>x!==null&&record(i,x));render();flick("Logged. Beat it in 6 weeks.","cheer")};
 }
 /* jelly: every button wobbles; buttons that change the screen wait a moment so you can see it */
