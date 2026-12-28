@@ -63,6 +63,8 @@ nav button{flex:1;max-width:96px;background:none;border:0;color:var(--dim);font:
 .bubble{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 14px 3px;padding:10px 12px;margin:8px 40px 8px 0}.bubble.me{background:var(--red2);border-radius:14px 14px 3px 14px;margin:8px 0 8px 70px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.verdict{border-width:3px}.v0{border-color:#3fbf7f}.v1{border-color:var(--gold)}.v2{border-color:var(--red)}.verdict a{color:var(--gold)}textarea{width:100%;min-height:70px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--night);color:var(--text);font:inherit}
 nav button{font-size:12px}
+.bubble img,.bubble video{display:block;width:100%;max-height:360px;border-radius:8px;background:#000;object-fit:contain}.attach{display:block;text-align:center;margin-bottom:8px;cursor:pointer}
+a.guide{color:var(--text);text-decoration:none;padding:14px;border-color:var(--gold)}a.guide:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -356,7 +358,7 @@ const views={
   const k=sel,p=planFor(k),today=key(now()),L=level(),next=LV[L+1],done=S.done[k],ticks=S.ticks[k]||[];
   return `<b>${LV[L][1]}</b> <span class="dim">${next?`${next[0]-xp()} XP to ${next[1]}`:"Top level"}</span><div class="meter"><i style="width:${next?(xp()-LV[L][0])/(next[0]-LV[L][0])*100:100}%"></i></div>
   <div class="dim">${k===today?"Today":p.n} · week ${week()}</div><h2>${p.t}</h2><p>Mission: ${p.m}</p>
-  <button class="go" id="start" ${done||k>today?"disabled":""}>${done?"Completed":k>today?"Opens on the day":p.n==="Sun"?"Start recovery":ticks.length?"Resume session":"Start session"}</button><p></p>
+  <button class="go" id="start" ${done||k>today?"disabled":""}>${done?"Completed":k>today?"Opens on the day":p.n==="Sun"?"Start recovery":ticks.length?"Resume session":"Start session"}</button><p></p><a class="row guide" href="guide.html"><span><b>The Complete Winger</b><span>Your guide: space, 1v1s, speed, finishing and more</span></span></a><p></p>
   ${p.d.map((x,i)=>{const d=info(...x),ok=done||ticks.includes(i);return `<button class="row ${ok?"done":""}" data-row="${i}"><span class="thumb">${d.a?still(d.a):'<svg viewBox="0 0 220 160"><rect width="220" height="160" fill="#1b3352"/>'+ball(110,80,34)+"</svg>"}</span><span style="flex:1"><b>${x[0]}</b><span>${x[1]}</span>${badge(x[0],x[1])}</span>${ok?icon("tick"):""}</button>`}).join("")}`},
  Week(){
   const t=now(),m=monday(t);
@@ -388,7 +390,6 @@ const STEPS=[
  ["mins","How long was it?",["15 min","30 min","60 min","90 min","2 hours","3 hours"]],
  ["effort","How hard did it feel?",["Easy","Medium","Very hard"]],
  ["pain","Any pain or warning signs?",["None","Normal muscle soreness","Joint, bone or sharp pain","Dizzy or faint"]]];
-let chat={a:{},note:null};
 const MINS={"15 min":15,"30 min":30,"60 min":60,"90 min":90,"2 hours":120,"3 hours":180};
 const noNeg=t=>t.toLowerCase().replace(/[’]/g,"'").replace(/\b(nothing|nowhere)\s+(hurts?|is\s+(hurting|sore|painful))\b|\b(no|not|without|didn't|did not|doesn't|does not|don't)\s+(feel\s+)?(any\s+)?(pain|sore|hurt|dizzy)\w*/g," none-reported ");
 /* pull the answers out of one spoken sentence; anything unclear is still asked */
@@ -402,22 +403,6 @@ function hear(said){
  if(/dizz|faint|black(ed)? out|chest pain/.test(c))a.pain="Dizzy or faint";else if(/hurt|sharp|pain|injur|swollen/.test(c))a.pain="Joint, bone or sharp pain";else if(/\bsore\b|\bache/.test(c))a.pain="Normal muscle soreness";else if(/none-reported|feel(ing)? fine/.test(c))a.pain="None";
  if(a.what==="Skipped and rested"){a.mins="0 min";a.effort="Easy"}
  return a;
-}
-const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-let mic=null;
-const micHelp="Voice did not start here. Tap the text box, then tap the microphone on your iPhone keyboard.";
-function stopMic(){if(mic){mic.onresult=mic.onend=mic.onerror=null;try{mic.abort()}catch(e){}mic=null}}
-function listen(btn,onText){
- if(mic){mic.stop();return}
- const fail=()=>{stopMic();btn.textContent="Speak to Flick";$("heard").textContent=micHelp;const n=$("note");n&&n.focus()};
- if(!Speech)return fail();
- let text="";
- try{mic=new Speech();mic.lang="en-SG";mic.interimResults=true;
-  mic.onresult=e=>{text=[...e.results].map(r=>r[0].transcript).join(" ");$("heard").textContent=text};
-  mic.onerror=fail;
-  mic.onend=()=>{mic=null;if(text.trim())onText(text.trim().slice(0,300));else fail()};
-  mic.start();btn.textContent="Stop listening";$("heard").textContent="Listening...";
- }catch(e){fail()}
 }
 function judge(a,note){
  const day=dt(key(now())).getDay(),text=noNeg(note);
@@ -440,30 +425,110 @@ function judge(a,note){
  return out(0,a.what==="Sprints or running"?"Speed and running help a winger. It works best after a proper warm-up.":"Football and ball work are exactly what a winger needs.","Note one thing that worked and one to fix.",SRC.fifa);
 }
 const HEAD=["Approved","Approved, with care","Not approved"];
-function coachView(){
- const i=STEPS.findIndex(x=>!(x[0] in chat.a)),rest=chat.a.what==="Skipped and rested";
- let h=`<h2>Coach Flick</h2><p class="dim">Tell me what you did. I check it against set safety rules. I am not a live AI, so your school coach has the final say.</p>`;
- if(!chat.r)h+=`<button class="go" id="mic">Speak to Flick</button><p class="dim" id="heard" aria-live="polite">Try: "I played a match for one hour, very hard, no pain." iPhone may send your voice to Apple to turn it into text.</p>`;
- STEPS.forEach(([id,q,opts],n)=>{if(rest&&(id==="mins"||id==="effort"))return;if(i!==-1&&n>i)return;h+=`<div class="bubble">${q}</div>`;
-  h+=id in chat.a?`<div class="bubble me">${chat.a[id]}</div>`:`<div class="chips">${opts.map(o=>`<button class="alt" data-a="${id}" data-v="${o}">${o}</button>`).join("")}</div>`});
- if(i===-1){
-  if(chat.note===null)h+=`<div class="bubble">Anything else? Say what you did, or leave it empty.</div><textarea id="note" maxlength="300" aria-label="What you did" placeholder="Example: 1v1s with older players">${esc(chat.said||"")}</textarea><p class="dim">You can also use the microphone on your keyboard.</p><p></p><button class="go" id="send">Ask Flick</button>`;
-  else{const r=chat.r;h+=`${chat.note?`<div class="bubble me">${esc(chat.note)}</div>`:""}<div class="bubble verdict v${r.v}"><h3>${HEAD[r.v]}</h3><p>${r.why}</p><p><b>Next:</b> ${r.next}</p>${r.src?`<a href="${r.src[1]}" target="_blank" rel="noopener">Read: ${r.src[0]}</a>`:""}</div><button class="alt" id="again">Check something else</button>`}}
- const past=Object.entries(S.log).sort().reverse().slice(0,5);
- if(past.length)h+=`<p></p><h3>Recent check-ins</h3>${past.map(([k,x])=>`<div class="card"><b>${esc(k)}</b> · ${esc(x.what)}, ${+x.mins} min<br><span class="dim">${HEAD[x.v]||""}</span></div>`).join("")}`;
- return h;
-}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition,Voice=window.speechSynthesis;
+const ASK={what:"What did you do?",mins:"How long was it?",effort:"How hard did it feel: easy, medium or very hard?",pain:"Any pain or warning signs?"};
+const OPTS={what:["Match or pickup","Team training","Ball skills","Sprints or running","Bodyweight strength","Dumbbells","Something else","Skipped and rested"],mins:["15 min","30 min","60 min","90 min","2 hours","3 hours"],effort:["Easy","Medium","Very hard"],pain:["None","Normal muscle soreness","Joint, bone or sharp pain","Dizzy or faint"]};
+let chat={msgs:[{who:0,text:"Coach Flick here. Ask me about today's plan, or tell me what you did."}],a:{},asking:null,said:[],draft:""},call=false,mic=null,status="",spoken=0;
+function reply(q){
+ const t=q.toLowerCase().replace(/[’]/g,"'"),c=noNeg(q),p=planFor(key(now()));
+ if(/self.?harm|suicid|kill(ing)? myself|want to die|end my life|(want|going|trying) to hurt myself/.test(t)){chat.asking=null;chat.a={};return{text:"I'm really glad you told me. Please tell your mum or another adult you trust right now. In Singapore you can call SOS on 1767, any time. If you are in danger, call 995."}}
+ if(chat.asking){const id=chat.asking,h=hear(q);let v=OPTS[id].find(o=>o.toLowerCase()===t.trim())||h[id];
+  if(!v&&id==="mins"){const n=t.match(/\d+/),w={fifteen:15,thirty:30,sixty:60,ninety:90}[(t.match(/fifteen|thirty|sixty|ninety/)||[])[0]];const x=n?+n[0]:w;if(x)v=Object.keys(MINS).reduce((a,b)=>Math.abs(MINS[b]-(x<5?x*60:x))<Math.abs(MINS[a]-(x<5?x*60:x))?b:a)}
+  if(!v&&id==="effort"&&/\bhard\b/.test(t))v="Very hard";
+  if(!v&&id==="pain"){if(/^\W*(no|nope|nah|none|nothing|not really)\b/.test(t))v="None";else if(/^\W*(yes|yeah|yep|a bit|a little)\b/.test(t))return{text:"Is it normal muscle soreness, pain in a joint or bone, or feeling dizzy?"}}
+  if(!v&&id==="what")v="Something else";
+  if(!v)return{text:"I didn't catch that. "+ASK[id]};
+  chat.a={...h,...chat.a,[id]:v};chat.said.push(q);return next()}
+ if(/dizz|faint|chest pain|black(ed)? out/.test(c))return{text:"Stop now and tell your mum or a coach straight away. See a doctor before you train again."};
+ const did=/\bi\b.*\b(did|done|played|trained|ran|went|finished|skipped|rested|practi[sc]ed)\b|^(did|played|trained|ran)\b/.test(t);
+ if(!did){
+  if(/hurt|pain|injur|swollen/.test(c))return{text:"Don't train through pain. Stop that exercise, tell your mum or coach, and get it checked if it lasts."};
+  if(/how many sets|sets|reps/.test(t))return{text:`Today: ${p.d.map(d=>`${d[0]}, ${setLabel(...d)||d[1]}`).join(". ")}.`};
+  if(/today|plan|schedule|workout|what (should|do) i/.test(t))return{text:`Today is ${p.t.toLowerCase()}: ${p.d.map(d=>d[0]).join(", ")}.`};
+  if(/tired|exhaust|sore|no energy/.test(t))return{text:"Do one set fewer, or rest today. Eat, drink and sleep well. Tell a coach or parent if you stay tired for days."};
+  if(/1 ?v ?1|one v one|defender|beat/.test(t))return{text:"Attack under control, drop your shoulder one way, then burst the other for three or four steps."};
+  if(/body|hold (off|them)|push(ed)? (me|off)|strong/.test(t))return{text:"Get your body in first. Stay side-on and low, with the ball on your far foot."};
+  if(/left foot|weak foot/.test(t))return{text:"Start with wall passes: standing foot beside the ball, lock your ankle, accuracy before power."};
+  if(/warm.?up/.test(t))return{text:"Five minutes: jog, leg swings, lunges, side shuffles, then three faster runs."};
+  if(/eat|food|porridge|drink/.test(t))return{text:"Eat before and after training and drink water. Please ask your mum about seeing a doctor and dietitian about the porridge."};
+  if(/sleep/.test(t))return{text:"Aim for 8 to 10 hours. It is when your body rebuilds."};
+  if(/nervous|scared|worried|confiden|sad|down/.test(t))return{text:"That's normal when you care. Pick one small goal for your next session. If it keeps weighing on you, talk to your mum or coach."};
+  if(/^\W*(hi|hello|hey|yo)\b/.test(t))return{text:"Hey. Ready when you are. Ask about today's plan, or tell me what you did."};
+  if(/thank|bye/.test(t))return{text:"Anytime. Go well."};
+ }
+ const h=hear(q);
+ if(did||h.what||h.pain){chat.a=h;chat.said=[q];return next()}
+ return{text:"I follow fixed rules, so I can't answer that one. Try asking about today, sets, 1v1s, left foot or food, or tell me what you did. For anything else, ask your coach."};
+}
+function next(){
+ const id=Object.keys(ASK).find(k=>!(k in chat.a));
+ if(id){chat.asking=id;return{text:ASK[id]}}
+ const r=judge(chat.a,chat.said.join(". ")),k=key(now()),old=S.log[k]||{},what=chat.a.what;
+ S.log[k]={what:old.what&&old.what!==what?`${old.what} + ${what}`:what,mins:(old.mins||0)+r.mins,hard:old.hard||r.hard,v:Math.max(old.v||0,r.v)};save();
+ chat.asking=null;chat.a={};chat.said=[];
+ return{text:`${HEAD[r.v]}. ${r.why} ${r.next}`,r};
+}
+function send(q,voice){
+ q=q.trim().slice(0,300);if(!q)return;
+ chat.msgs.push({who:1,text:q});const out=reply(q);chat.msgs.push({who:0,...out});trim();chat.draft="";
+ flick(out.text.length>110?"Read my reply below.":out.text,out.r&&!out.r.v?"cheer":"");paint();
+ if(voice)speak(out.text);else{Voice&&Voice.cancel();if(call)endCall()}
+}
+/* photos and videos are only shown on this phone: nothing is uploaded or saved */
+function trim(){while(chat.msgs.length>30){const m=chat.msgs.shift();m.url&&URL.revokeObjectURL(m.url)}}
+function addFiles(files){
+ const ok=[...files].filter(f=>/^(image|video)\//.test(f.type)).slice(0,4);
+ if(!ok.length){note("That file is not a photo or video.");return}
+ ok.forEach(f=>chat.msgs.push({who:1,url:URL.createObjectURL(f),video:f.type.startsWith("video")}));
+ const clip=ok.some(f=>f.type.startsWith("video"));
+ const text=clip?"Got your clip. I can't watch it myself, so play it in slow motion and check: did you scan before the ball came, did your first touch go into space, and did you burst after your move? Show your coach too."
+  :"Got your photo. I can't see what is in it. Tell me what it shows, or show it to your coach if it is about your technique or a sore spot.";
+ chat.msgs.push({who:0,text});trim();flick("Read my reply below.");paint();if(call)speak(text);
+}
+const media=m=>`<div class="bubble me">${m.video?`<video src="${m.url}#t=0.1" controls playsinline preload="metadata"></video><p><button class="alt" data-slow aria-pressed="false">Slow motion</button></p>`:`<img src="${m.url}" alt="Photo you added">`}</div>`;
+function paint(){if(tab!=="Coach")return;$("view").innerHTML=coachView();coach();const l=[...$("view").querySelectorAll(".bubble")].pop();l&&l.scrollIntoView({block:"center"})}
+const note=t=>{status=t;const e=$("heard");if(e)e.textContent=t};
+function speak(text){
+ const mine=++spoken,after=()=>{if(mine!==spoken)return;spoken++;if(call)listen()};
+ if(!Voice){after();return}
+ Voice.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=1.02;u.pitch=.95;u.onend=u.onerror=after;
+ note("Flick is talking...");Voice.speak(u);setTimeout(after,2500+text.length*90);
+}
+function stopMic(){if(mic){mic.onresult=mic.onend=mic.onerror=null;try{mic.abort()}catch(e){}mic=null}}
+function listen(){
+ stopMic();if(tab!=="Coach")return;
+ const fail=()=>{stopMic();note(call?"I didn't hear you. Tap Talk to reply, or hang up and type.":"Voice did not start here. Tap the text box and use your keyboard's microphone.")};
+ if(!Speech)return fail();
+ let text="";
+ try{const m=mic=new Speech();m.lang="en-SG";m.interimResults=true;
+  m.onresult=e=>{text=[...e.results].map(r=>r[0].transcript).join(" ");note(text)};
+  m.onerror=fail;m.onend=()=>{if(mic!==m)return;mic=null;text.trim()?send(text,true):fail()};
+  m.start();note("Listening...");
+ }catch(e){fail()}
+}
+function endCall(){call=false;spoken++;stopMic();Voice&&Voice.cancel();status="";paint()}
+function coachView(){
+ const opts=chat.asking?OPTS[chat.asking]:["What's my plan today?","How many sets?","I'm tired","I did something else"];
+ const past=Object.entries(S.log).sort().reverse().slice(0,3);
+ return `<h2>Coach Flick</h2><p class="dim">Speak and Flick talks back. Type and Flick writes back. Flick follows fixed rules and is not a live AI, so your school coach has the final say.</p>
+ ${call?`<div class="card" style="text-align:center"><div class="bird" style="width:120px;margin:auto">${bird("")}</div><h3>On a call with Flick</h3><button class="go" id="talk">Talk</button><p></p><button class="alt" id="hang">Hang up</button></div>`:`<button class="go" id="callbtn">Call Flick</button>`}
+ <p class="dim" id="heard" aria-live="polite">${esc(status||"iPhone may send your voice to Apple to turn it into text.")}</p>
+ <div id="log">${chat.msgs.map(m=>m.url?media(m):m.who?`<div class="bubble me">${esc(m.text)}</div>`:m.r?`<div class="bubble verdict v${m.r.v}"><h3>${HEAD[m.r.v]}</h3><p>${m.r.why}</p><p><b>Next:</b> ${m.r.next}</p>${m.r.src?`<a href="${m.r.src[1]}" target="_blank" rel="noopener">Read: ${m.r.src[0]}</a>`:""}</div>`:`<div class="bubble">${esc(m.text)}</div>`).join("")}</div>
+ <div class="chips">${opts.map(o=>`<button class="alt" data-v="${esc(o)}">${o}</button>`).join("")}</div>
+ <label class="alt attach">Add photo or video<input type="file" id="file" accept="image/*,video/*" multiple hidden></label>
+ <form id="ask" style="display:flex;gap:8px"><input id="msg" maxlength="300" placeholder="Type to Flick" aria-label="Type to Flick" autocomplete="off" value="${esc(chat.draft)}"><button class="alt">Send</button></form>
+ ${past.length?`<p></p><h3>Recent check-ins</h3>${past.map(([k,x])=>`<div class="card"><b>${esc(k)}</b> · ${esc(x.what)}, ${+x.mins} min<br><span class="dim">${HEAD[x.v]||""}</span></div>`).join("")}`:""}`;
+}
 function coach(){
- const done=()=>{render();const last=[...$("view").querySelectorAll(".bubble")].pop();last&&last.scrollIntoView({block:"center"})};
- $("view").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{chat.a[b.dataset.a]=b.dataset.v;if(chat.a.what==="Skipped and rested"){chat.a.mins="0 min";chat.a.effort="Easy"}done()});
- if($("mic"))$("mic").onclick=()=>listen($("mic"),said=>{const got=hear(said);chat.a={...chat.a,...got};chat.said=said;chat.r=null;chat.note=null;done()});
- if($("note"))$("note").oninput=()=>{chat.said=$("note").value};
- if($("send"))$("send").onclick=()=>{stopMic();chat.note=$("note").value.trim();chat.r=judge(chat.a,chat.note);
-  const k=key(now()),old=S.log[k]||{};
-  S.log[k]={what:old.what&&old.what!==chat.a.what?`${old.what} + ${chat.a.what}`:chat.a.what,mins:(old.mins||0)+chat.r.mins,hard:old.hard||chat.r.hard,v:Math.max(old.v||0,chat.r.v)};save();
-  flick(["Nice work. Approved.","Fine, but look after your recovery.","Hold up. Read this one carefully."][chat.r.v],chat.r.v?"":"cheer");done()};
- if($("again"))$("again").onclick=()=>{chat={a:{},note:null};done()};
+ $("view").querySelectorAll(".chips button").forEach(b=>b.onclick=()=>send(b.dataset.v,call));
+ $("file").onchange=e=>addFiles(e.target.files);
+ $("view").querySelectorAll("[data-slow]").forEach(b=>b.onclick=()=>{const v=b.closest(".bubble").querySelector("video"),on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);v.playbackRate=on?.25:1;v.onplay=()=>{v.playbackRate=b.getAttribute("aria-pressed")==="true"?.25:1}});
+ $("msg").oninput=()=>{chat.draft=$("msg").value};
+ $("ask").onsubmit=e=>{e.preventDefault();send($("msg").value,false)};
+ if($("callbtn"))$("callbtn").onclick=()=>{call=true;status="";paint();const hi="Hey, it's Flick. What did you do today, or what do you need?";chat.msgs.push({who:0,text:hi});paint();speak(hi)};
+ if($("talk"))$("talk").onclick=()=>{spoken++;Voice&&Voice.cancel();listen()};
+ if($("hang"))$("hang").onclick=endCall;
 }
 function record(i,v){const k=key(now()),r=[...(S.tests[k]||[null,null,null,null])];r[i]=v;S.tests[k]=r;save()}
 function arena(){
@@ -485,7 +550,7 @@ function arena(){
   countdown(60,l=>{if(!$("wclock"))return stopTimer();$("wclock").textContent=clock(l)},()=>{on=false;record(0,count);$("wstart").disabled=false;$("wstart").textContent="Go again";flick(`${count} passes, saved to today's test.`,"cheer")})};
 }
 function render(){
- stopTimer();stopMic();$("streak").innerHTML=icon("bolt")+streak()+'<span class="dim">day</span>';$("xp").innerHTML=icon("xp")+xp();
+ stopTimer();if(tab!=="Coach"&&(call||mic)){call=false;spoken++;stopMic();Voice&&Voice.cancel();status=""}$("streak").innerHTML=icon("bolt")+streak()+'<span class="dim">day</span>';$("xp").innerHTML=icon("xp")+xp();
  $("nav").innerHTML=Object.keys(views).map(n=>`<button data-t="${n}" ${n===tab?'aria-current="page"':""}>${icon(n)}${n}</button>`).join("");
  $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;open=null;if(tab==="Today")sel=key(now());render();scrollTo(0,0)});
  const V=$("view");V.innerHTML=views[tab]();
@@ -509,6 +574,7 @@ document.addEventListener("click",e=>{
  e.stopPropagation();e.preventDefault();if(waiting)return;waiting=true;wobble(b);
  setTimeout(()=>{waiting=false;if(b.isConnected){b.dataset.go=1;b.click()}},260);
 },true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&(call||mic))endCall()});
 greet();render();
 (async()=>{
  try{
