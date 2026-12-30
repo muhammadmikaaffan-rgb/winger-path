@@ -451,7 +451,7 @@ function reply(q){
   if(/body|hold (off|them)|push(ed)? (me|off)|strong/.test(t))return{text:"Get your body in first. Stay side-on and low, with the ball on your far foot."};
   if(/left foot|weak foot/.test(t))return{text:"Start with wall passes: standing foot beside the ball, lock your ankle, accuracy before power."};
   if(/warm.?up/.test(t))return{text:"Five minutes: jog, leg swings, lunges, side shuffles, then three faster runs."};
-  if(/eat|food|porridge|drink/.test(t))return{text:"Eat before and after training and drink water. Please ask your mum about seeing a doctor and dietitian about the porridge."};
+  if(/eat|food|drink|diet/.test(t))return{text:"Eat before and after training and drink water. Please ask your mum about seeing a doctor and dietitian if you can only manage a few foods."};
   if(/sleep/.test(t))return{text:"Aim for 8 to 10 hours. It is when your body rebuilds."};
   if(/nervous|scared|worried|confiden|sad|down/.test(t))return{text:"That's normal when you care. Pick one small goal for your next session. If it keeps weighing on you, talk to your mum or coach."};
   if(/^\W*(hi|hello|hey|yo)\b/.test(t))return{text:"Hey. Ready when you are. Ask about today's plan, or tell me what you did."};
